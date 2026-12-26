@@ -13,7 +13,10 @@ Chrome → NSS → libseptpm_pkcs11.so ────────────┘
   [host identity certificates](https://fleetdm.com/guides/fleetd-authentication) of Fleet's agent.
 - **libseptpm_pkcs11.so**, a PKCS#11 module for client certificates (mTLS) in Chrome.
 
-Signing keys are ECDSA P-256. They are made in the enclave and cannot leave it. This is experimental.
+Signing keys are ECDSA P-256. They are made in the enclave and cannot leave it.
+
+This is experimental. Tested on one Mac, an M4 Mac mini: the key code of Fleet's agent (not yet the whole agent with a
+server), and a login with Chrome 159. A signature takes about 140 ms.
 
 ## What it protects against, and what not
 
