@@ -1,0 +1,22 @@
+[package]
+name = "septpm"
+description = "A small TPM 2.0 at /dev/tpmrm0 whose signing keys are in the Secure Enclave"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+getrandom = { version = "0.4", features = ["std", "sys_rng"] }
+hmac = "0.13"
+p256.workspace = true
+# Only makes a key, whose private half is dropped: nothing here decrypts or signs with RSA.
+rsa = "0.10"
+sd-notify = "0.5"
+sep-key.workspace = true
+sha2.workspace = true
+tpm2-protocol = "1.9"
+
+[dev-dependencies]
+sep-key = { workspace = true, features = ["software"] }
+tempfile = "3"

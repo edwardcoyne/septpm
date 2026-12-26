@@ -1,0 +1,38 @@
+[Unit]
+Description=TPM 2.0 at /dev/tpmrm0 with its keys in the Secure Enclave
+# A TPM the kernel has goes first.
+ConditionPathExists=!/sys/class/tpmrm/tpmrm0
+# Brings up /dev/sep-key, which must be there for DeviceAllow to admit it.
+Wants=aurora-sep.service
+After=aurora-sep.service
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/septpm
+StateDirectory=septpm
+StateDirectoryMode=0700
+UMask=0077
+Restart=on-failure
+RestartSec=5
+MemoryMax=64M
+# Root, as only root may make keys of the machine, but one that can do little else.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+DevicePolicy=closed
+DeviceAllow=/dev/sep-key rw
+DeviceAllow=/dev/cuse rw
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectControlGroups=yes
+ProtectHome=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectSystem=strict
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

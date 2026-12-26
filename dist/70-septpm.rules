@@ -1,0 +1,2 @@
+# The TPM septpm makes, for group tss as a real one is.
+SUBSYSTEM=="cuse", KERNEL=="tpmrm0", GROUP="tss", MODE="0660"

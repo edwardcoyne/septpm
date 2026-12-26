@@ -1,0 +1,19 @@
+[package]
+name = "septpm-pkcs11"
+description = "A PKCS#11 module for client certificates whose keys are in the Secure Enclave"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+native-pkcs11 = { version = "0.2.27", features = ["custom-function-list"] }
+native-pkcs11-traits = "0.2.27"
+p256.workspace = true
+pkcs11-sys = "0.2.25"
+sep-key.workspace = true
+sha2.workspace = true
+x509-cert = { version = "0.2", features = ["pem"] } # as native-pkcs11
