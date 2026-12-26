@@ -13,14 +13,17 @@ Chrome → NSS → libseptpm_pkcs11.so ────────────┘
   [host identity certificates](https://fleetdm.com/guides/fleetd-authentication) of Fleet's agent.
 - **libseptpm_pkcs11.so**, a PKCS#11 module for client certificates (mTLS) in Chrome.
 
-Signing keys are ECDSA P-256. They are made in the enclave and cannot leave it.
+Signing keys are ECDSA P-256. They are made in the enclave and are never handed out.
 
 This is experimental. Tested on one Mac, an M4 Mac mini: the key code of Fleet's agent (not yet the whole agent with a
 server), and a login with Chrome 159. A signature takes about 140 ms.
 
-## What it protects against, and what not
+## What it is designed to protect against, and what not
 
-- **Nobody can copy a key**, root included. What is on the disk is a handle that only this Mac's enclave can use, under
+Nobody independent has reviewed this. It relies on the Secure Enclave, Aurora's driver and this code all working as
+intended.
+
+- **A key should not be copyable**, even by root. What is on the disk is a handle that only this Mac's enclave can use, under
   this Linux installation. A reinstall is a new identity.
 - **Whoever controls the machine can use a key** while they do: root, the group `tss` through the TPM, and the group
   `sep-key` with a handle it can read. There are no PINs, as root could get around them.
@@ -32,9 +35,12 @@ server), and a login with Chrome 159. A signature takes about 140 ms.
 It needs Rust 1.95, `/dev/sep-key` (Aurora's kernel) and, for Chrome, `aurora-sep-sk`, which makes the group `sep-key`.
 
 ```bash
-make build
-sudo make install
+cargo build --release --locked
+sudo ./install.sh
 ```
+
+To remove it, `sudo systemctl disable --now septpm` and delete the files that `install.sh` lists. Without
+`/var/lib/septpm`, every key made through the TPM is lost.
 
 ### Fleet
 
@@ -88,7 +94,8 @@ boot. If the kernel has a TPM of its own, the service does not start.
 | `crates/pkcs11` | the key store under Google's [native-pkcs11](https://github.com/google/native-pkcs11) |
 | `crates/septpm-cert` | makes a key and a certificate request |
 
-`make test` needs no Mac: it uses software keys, and `openssl` and NSS for a login. A normal build cannot use them.
+`cargo test` tests the TPM, and `tests/mtls.sh` a login with `openssl` and NSS. Neither needs a Mac, as they use software
+keys, which a normal build leaves out.
 
 ## License
 
